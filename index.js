@@ -1,8 +1,8 @@
-const express = require('express');
-const torrentStream = require('torrent-stream');
-const os = require('os');
-const path = require('path');
-const crypto = require('crypto');
+import express from 'express';
+import torrentStream from 'torrent-stream';
+import os from 'os';
+import path from 'path';
+import crypto from 'crypto';
 
 const app = express();
 const PORT = process.env.PORT || 7860;
