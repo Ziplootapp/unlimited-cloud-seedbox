@@ -14,10 +14,17 @@ try {
         New-Item -ItemType Directory -Path $projectFolder -ErrorAction SilentlyContinue | Out-Null
     }
 
-    # Copy template files
-    Copy-Item -Path "$scriptDir\\index.js" -Destination "$projectFolder\\index.js" -Force
-    Copy-Item -Path "$scriptDir\\package.json" -Destination "$projectFolder\\package.json" -Force
-    Copy-Item -Path "$scriptDir\\Dockerfile" -Destination "$projectFolder\\Dockerfile" -Force
+    # Copy or download template files
+    $rawUrl = "https://raw.githubusercontent.com/Ziplootapp/unlimited-cloud-seedbox/main"
+    if (Test-Path "$scriptDir\index.js") {
+        Copy-Item -Path "$scriptDir\index.js" -Destination "$projectFolder\index.js" -Force
+        Copy-Item -Path "$scriptDir\package.json" -Destination "$projectFolder\package.json" -Force
+        Copy-Item -Path "$scriptDir\Dockerfile" -Destination "$projectFolder\Dockerfile" -Force
+    } else {
+        Invoke-WebRequest -Uri "$rawUrl/index.js" -OutFile "$projectFolder\index.js" -UserAgent "Mozilla/5.0"
+        Invoke-WebRequest -Uri "$rawUrl/package.json" -OutFile "$projectFolder\package.json" -UserAgent "Mozilla/5.0"
+        Invoke-WebRequest -Uri "$rawUrl/Dockerfile" -OutFile "$projectFolder\Dockerfile" -UserAgent "Mozilla/5.0"
+    }
 
     Write-Host "[SUCCESS] Local files generated!" -ForegroundColor Green
     Write-Host "--------------------------------------------------------" -ForegroundColor Green
