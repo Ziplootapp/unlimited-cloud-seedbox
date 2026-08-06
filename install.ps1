@@ -1,4 +1,4 @@
-# ZipLoot Windows 1-Click Cloud Seedbox Setup
+# ZipLoot Windows 1-Click Cloud Seedbox Interactive Installer
 try {
     Write-Host "==============================================" -ForegroundColor Green
     Write-Host "[ZipLoot] Cloud Seedbox Installer" -ForegroundColor Green
@@ -8,13 +8,11 @@ try {
 
     # Create project folder locally in the user's CURRENT directory
     $projectFolder = Join-Path $pwd "unlimited-cloud-seedbox-project"
-    if (Test-Path $projectFolder) {
-        Write-Host "[WARN] Folder 'unlimited-cloud-seedbox-project' already exists." -ForegroundColor Yellow
-    } else {
+    if (-not (Test-Path $projectFolder)) {
         New-Item -ItemType Directory -Path $projectFolder -ErrorAction SilentlyContinue | Out-Null
     }
 
-    # Copy or download template files
+    # Generate / Copy template files
     $rawUrl = "https://raw.githubusercontent.com/Ziplootapp/unlimited-cloud-seedbox/main"
     if (Test-Path "$scriptDir\index.js") {
         Copy-Item -Path "$scriptDir\index.js" -Destination "$projectFolder\index.js" -Force
@@ -26,16 +24,29 @@ try {
         Invoke-WebRequest -Uri "$rawUrl/Dockerfile" -OutFile "$projectFolder\Dockerfile" -UserAgent "Mozilla/5.0"
     }
 
-    Write-Host "[SUCCESS] Local files generated!" -ForegroundColor Green
-    Write-Host "--------------------------------------------------------" -ForegroundColor Green
-    Write-Host "To host this on Hugging Face Spaces for free:" -ForegroundColor Yellow
-    Write-Host "1. Create a free account on Hugging Face." -ForegroundColor Yellow
-    Write-Host "2. Click 'Create New Space' -> Select 'Docker' SDK -> Choose 'Blank' template." -ForegroundColor Yellow
-    Write-Host "3. Upload the generated files (index.js, package.json, Dockerfile) directly into the space." -ForegroundColor Yellow
-    Write-Host "4. Hugging Face will automatically build and deploy it for $0!" -ForegroundColor Green
-    Write-Host "--------------------------------------------------------" -ForegroundColor Green
-    
-    Read-Host "`nSetup completed. Press Enter to exit..."
+    Write-Host "`n[SUCCESS] Project files ready in '$projectFolder'!" -ForegroundColor Green
+    Write-Host "--------------------------------------------------------" -ForegroundColor Yellow
+
+    # Question 1: Render Cloud Deployment
+    $renderChoice = Read-Host "`nDo you want to deploy to Render Cloud (Free Web URL)? (y/n)"
+    if ($renderChoice -eq 'y' -or $renderChoice -eq 'Y') {
+        Write-Host "`n[INFO] Opening Render 1-Click Deployment page in your browser..." -ForegroundColor Cyan
+        Start-Process "https://render.com/deploy?repo=https://github.com/Ziplootapp/unlimited-cloud-seedbox"
+    }
+
+    # Question 2: Local PC Setup
+    $localChoice = Read-Host "`nDo you want to run Seedbox locally on this PC? (y/n)"
+    if ($localChoice -eq 'y' -or $localChoice -eq 'Y') {
+        Write-Host "`n[INFO] Installing dependencies and starting local server..." -ForegroundColor Cyan
+        Set-Location $projectFolder
+        cmd /c "npm install"
+        Write-Host "`n[SUCCESS] Starting Seedbox server on http://localhost:7860..." -ForegroundColor Green
+        Start-Process "http://localhost:7860"
+        node index.js
+    } else {
+        Write-Host "`n[COMPLETE] Setup finished! You can start the server anytime with 'node index.js'." -ForegroundColor Green
+        Read-Host "Press Enter to exit..."
+    }
 } catch {
     Write-Host "[ERROR] An unexpected error occurred: $_" -ForegroundColor Red
     Read-Host "Press Enter to exit..."
