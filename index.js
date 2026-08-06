@@ -100,15 +100,15 @@ app.delete('/api/delete/:infoHash', (req, res) => {
 
 function getTorrentMetadata(torrent) {
   return {
-    name: torrent.name,
-    infoHash: torrent.infoHash,
-    progress: (torrent.progress * 100).toFixed(2),
-    downloadSpeed: (torrent.downloadSpeed / (1024 * 1024)).toFixed(2), // MB/s
-    uploadSpeed: (torrent.uploadSpeed / (1024 * 1024)).toFixed(2), // MB/s
-    numPeers: torrent.numPeers,
-    files: torrent.files.map((f, index) => ({
+    name: torrent.name || torrent.infoHash || 'Loading Metadata...',
+    infoHash: torrent.infoHash || '',
+    progress: ((torrent.progress || 0) * 100).toFixed(2),
+    downloadSpeed: ((torrent.downloadSpeed || 0) / (1024 * 1024)).toFixed(2),
+    uploadSpeed: ((torrent.uploadSpeed || 0) / (1024 * 1024)).toFixed(2),
+    numPeers: torrent.numPeers || 0,
+    files: (torrent.files || []).map((f, index) => ({
       name: f.name,
-      size: (f.length / (1024 * 1024)).toFixed(2), // MB
+      size: (f.length / (1024 * 1024)).toFixed(2),
       index
     }))
   };
