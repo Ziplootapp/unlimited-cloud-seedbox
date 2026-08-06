@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: unlimited-cloud-seedbox
+    env: node
+    plan: free
+    buildCommand: npm install --ignore-scripts
+    startCommand: node index.js
+    envVars:
+      - key: NODE_VERSION
+        value: "20.10.0"
