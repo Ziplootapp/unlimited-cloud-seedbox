@@ -3,7 +3,7 @@ import WebTorrent from 'webtorrent';
 import path from 'path';
 
 const app = express();
-const PORT = process.env.PORT || 7860;
+const PORT = process.env.PORT || 7860; // Port 7860 is mandatory for Hugging Face Spaces
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -78,7 +78,7 @@ app.get('/stream/:infoHash/:fileIndex', (req, res) => {
       'Content-Range': `bytes ${start}-${end}/${file.length}`,
       'Accept-Ranges': 'bytes',
       'Content-Length': chunksize,
-      'Content-Type': 'video/mp4'
+      'Content-Type': 'video/mp4' // Defaulting to video/mp4 for range seek compatibility
     });
 
     file.createReadStream({ start, end }).pipe(res);
@@ -103,12 +103,12 @@ function getTorrentMetadata(torrent) {
     name: torrent.name,
     infoHash: torrent.infoHash,
     progress: (torrent.progress * 100).toFixed(2),
-    downloadSpeed: (torrent.downloadSpeed / (1024 * 1024)).toFixed(2),
-    uploadSpeed: (torrent.uploadSpeed / (1024 * 1024)).toFixed(2),
+    downloadSpeed: (torrent.downloadSpeed / (1024 * 1024)).toFixed(2), // MB/s
+    uploadSpeed: (torrent.uploadSpeed / (1024 * 1024)).toFixed(2), // MB/s
     numPeers: torrent.numPeers,
     files: torrent.files.map((f, index) => ({
       name: f.name,
-      size: (f.length / (1024 * 1024)).toFixed(2),
+      size: (f.length / (1024 * 1024)).toFixed(2), // MB
       index
     }))
   };
@@ -125,7 +125,7 @@ function getHtmlDashboard() {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ZipLoot - Cloud Seedbox & Streamer</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Syne:wght@700;800&family=Space+Mono&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Syne:wght@700;800&family=Space+Mono&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #0b0f19;
@@ -246,7 +246,7 @@ function getHtmlDashboard() {
 </head>
 <body>
   <header>
-    <a href="https://ziploot.app" target="_blank" style="text-decoration: none;" class="logo">⚡ ZIPLOOT SEEDBOX</a>
+    <div class="logo">⚡ ZIPLOOT SEEDBOX</div>
   </header>
   <div class="container">
     <!-- Add Torrent -->
@@ -300,33 +300,33 @@ function getHtmlDashboard() {
         
         let fileItems = "";
         t.files.forEach(f => {
-          fileItems += \`
+          fileItems += `
             <div class="file-item">
-              <span>📁 \${f.name} (\${f.size} MB)</span>
+              <span>📁 ${f.name} (${f.size} MB)</span>
               <div>
-                <a href="/stream/\${t.infoHash}/\${f.index}" target="_blank">Stream/Download</a>
+                <a href="/stream/${t.infoHash}/${f.index}" target="_blank">Stream/Download</a>
               </div>
             </div>
-          \`;
+          `;
         });
 
-        item.innerHTML = \`
+        item.innerHTML = `
           <div class="torrent-header">
-            <span class="torrent-title">⚡ \${t.name || 'Loading Metadata...'}</span>
-            <button class="btn-delete" onclick="deleteTorrent('\${t.infoHash}')">Remove</button>
+            <span class="torrent-title">⚡ ${t.name || 'Loading Metadata...'}</span>
+            <button class="btn-delete" onclick="deleteTorrent('${t.infoHash}')">Remove</button>
           </div>
           <div class="stats">
-            <span>Peers: \${t.numPeers}</span>
-            <span>Speed: \${t.downloadSpeed} MB/s</span>
-            <span>Progress: \${t.progress}%</span>
+            <span>Peers: ${t.numPeers}</span>
+            <span>Speed: ${t.downloadSpeed} MB/s</span>
+            <span>Progress: ${t.progress}%</span>
           </div>
           <div class="progress-bar-wrapper">
-            <div class="progress-bar" style="width: \${t.progress}%"></div>
+            <div class="progress-bar" style="width: ${t.progress}%"></div>
           </div>
           <div class="file-list">
-            \${fileItems}
+            ${fileItems}
           </div>
-        \`;
+        `;
         listDiv.appendChild(item);
       });
     }
