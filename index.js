@@ -164,37 +164,54 @@ function getHtmlDashboard() {
   <title>ZipLoot - Cloud Seedbox</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Syne:wght@700;800&family=Space+Mono&display=swap" rel="stylesheet">
   <style>
-    :root { --bg:#0b0f19; --card-bg:rgba(255,255,255,0.02); --border:rgba(255,255,255,0.05); --primary:#818cf8; --text:#cbd5e1; }
+    :root { --bg:#0b0f19; --card-bg:rgba(255,255,255,0.02); --border:rgba(255,255,255,0.06); --primary:#818cf8; --text:#cbd5e1; }
     * { box-sizing:border-box; margin:0; padding:0; }
-    body { background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; min-height:100vh; }
-    header { border-bottom:1px solid var(--border); padding:20px 40px; background:rgba(11,15,25,0.8); backdrop-filter:blur(12px); position:sticky; top:0; z-index:100; }
-    .logo { font-family:'Syne',sans-serif; font-size:22px; font-weight:800; background:linear-gradient(135deg,#818cf8 0%,#10b981 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
-    .container { max-width:1000px; margin:40px auto; padding:0 20px; }
-    .card { background:var(--card-bg); border:1px solid var(--border); border-radius:16px; padding:30px; margin-bottom:30px; }
-    h2 { font-family:'Syne',sans-serif; font-size:18px; margin-bottom:15px; color:#fff; }
-    input { width:100%; padding:14px 16px; background:rgba(0,0,0,0.2); border:1px solid var(--border); border-radius:8px; color:#fff; font-family:'Space Mono',monospace; font-size:14px; margin-bottom:20px; }
-    input:focus { border-color:var(--primary); outline:none; }
-    .btn { padding:12px 28px; border-radius:50px; border:none; font-family:'Syne',sans-serif; font-weight:700; font-size:14px; cursor:pointer; background:linear-gradient(135deg,#818cf8 0%,#10b981 100%); color:#fff; box-shadow:0 4px 15px rgba(129,140,248,0.3); transition:all 0.2s; }
-    .btn:hover { transform:translateY(-2px); }
-    .torrent-item { border:1px solid var(--border); border-radius:12px; padding:20px; margin-bottom:20px; }
+    body { background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; min-height:100vh; display:flex; flex-direction:column; }
+    header { width:100%; border-bottom:1px solid var(--border); background:rgba(11,15,25,0.85); backdrop-filter:blur(12px); position:sticky; top:0; z-index:100; }
+    .header-inner { max-width:1100px; margin:0 auto; padding:18px 20px; display:flex; justify-content:space-between; align-items:center; }
+    .logo { font-family:'Syne',sans-serif; font-size:22px; font-weight:800; background:linear-gradient(135deg,#818cf8 0%,#10b981 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; letter-spacing:-0.5px; }
+    .container { max-width:1100px; width:100%; margin:35px auto; padding:0 20px; flex:1; }
+    .card { background:var(--card-bg); border:1px solid var(--border); border-radius:16px; padding:28px; margin-bottom:28px; backdrop-filter:blur(10px); }
+    h2 { font-family:'Syne',sans-serif; font-size:18px; margin-bottom:18px; color:#fff; }
+    .input-group { display:flex; gap:12px; }
+    input { flex:1; padding:14px 18px; background:rgba(0,0,0,0.3); border:1px solid var(--border); border-radius:10px; color:#fff; font-family:'Space Mono',monospace; font-size:14px; }
+    input:focus { border-color:var(--primary); outline:none; box-shadow:0 0 15px rgba(129,140,248,0.2); }
+    .btn { padding:14px 28px; border-radius:10px; border:none; font-family:'Syne',sans-serif; font-weight:700; font-size:14px; cursor:pointer; background:linear-gradient(135deg,#818cf8 0%,#10b981 100%); color:#fff; box-shadow:0 4px 15px rgba(129,140,248,0.3); white-space:nowrap; transition:all 0.2s; }
+    .btn:hover { transform:translateY(-2px); box-shadow:0 6px 20px rgba(129,140,248,0.4); }
+    
+    .torrent-item { border:1px solid var(--border); border-radius:12px; padding:20px; margin-bottom:20px; background:rgba(255,255,255,0.015); }
     .torrent-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
     .torrent-title { font-weight:600; color:#fff; font-size:15px; }
     .stats { font-size:13px; color:#94a3b8; margin-bottom:12px; display:flex; gap:20px; }
-    .progress-bar-wrapper { background:rgba(255,255,255,0.05); border-radius:10px; height:8px; overflow:hidden; margin-bottom:20px; }
+    .progress-bar-wrapper { background:rgba(255,255,255,0.05); border-radius:10px; height:8px; width:100%; overflow:hidden; margin-bottom:20px; }
     .progress-bar { background:linear-gradient(90deg,#818cf8 0%,#10b981 100%); height:100%; transition:width 0.5s; }
+    
     .file-list { border-top:1px solid var(--border); padding-top:15px; }
     .file-item { display:flex; justify-content:space-between; align-items:center; padding:10px 0; font-size:14px; }
     .file-item a { color:#818cf8; text-decoration:none; margin-left:15px; font-weight:600; }
-    .btn-delete { background:rgba(239,68,68,0.1); color:#ef4444; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-size:12px; }
+    .file-item a:hover { text-decoration:underline; }
+    .btn-delete { background:rgba(239,68,68,0.12); color:#ef4444; border:1px solid rgba(239,68,68,0.25); padding:7px 14px; border-radius:8px; cursor:pointer; font-size:12px; font-weight:600; transition:all 0.2s; }
+    .btn-delete:hover { background:rgba(239,68,68,0.25); color:#fff; }
+
+    @media (max-width: 640px) {
+      .input-group { flex-direction:column; }
+      .btn { width:100%; }
+    }
   </style>
 </head>
 <body>
-  <header><div class="logo">⚡ ZIPLOOT SEEDBOX</div></header>
+  <header>
+    <div class="header-inner">
+      <div class="logo">⚡ ZIPLOOT SEEDBOX</div>
+    </div>
+  </header>
   <div class="container">
     <div class="card">
       <h2>🧲 Add Torrent Magnet Link</h2>
-      <input type="text" id="magnetLink" placeholder="Paste your magnet link here..." />
-      <button class="btn" onclick="addTorrent()">ADD TORRENT</button>
+      <div class="input-group">
+        <input type="text" id="magnetLink" placeholder="Paste your magnet link here..." />
+        <button class="btn" onclick="addTorrent()">ADD TORRENT</button>
+      </div>
     </div>
     <div class="card">
       <h2>🚀 Active Downloads &amp; Streams</h2>
