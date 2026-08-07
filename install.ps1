@@ -37,12 +37,31 @@ try {
     # Question 2: Local PC Setup
     $localChoice = Read-Host "`nDo you want to run Seedbox locally on this PC? (y/n)"
     if ($localChoice -eq 'y' -or $localChoice -eq 'Y') {
-        Write-Host "`n[INFO] Installing dependencies and starting local server..." -ForegroundColor Cyan
-        Set-Location $projectFolder
-        cmd /c "npm install"
-        Write-Host "`n[SUCCESS] Starting Seedbox server on http://localhost:7860..." -ForegroundColor Green
-        Start-Process "http://localhost:7860"
-        node index.js
+        # Check Node.js installation
+        if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
+            Write-Host "`n[WARN] Node.js is not installed on this system!" -ForegroundColor Yellow
+            Write-Host "[INFO] Attempting to auto-install Node.js..." -ForegroundColor Cyan
+            try {
+                winget install OpenJS.NodeJS.LTS --accept-package-agreements --accept-source-agreements
+                $env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
+            } catch {
+                Write-Host "[WARN] Winget auto-install unavailable. Opening Node.js download page..." -ForegroundColor Yellow
+            }
+        }
+
+        if (Get-Command node -ErrorAction SilentlyContinue) {
+            Write-Host "`n[INFO] Installing dependencies and starting local server..." -ForegroundColor Cyan
+            Set-Location $projectFolder
+            cmd /c "npm install"
+            Write-Host "`n[SUCCESS] Starting Seedbox server on http://localhost:7860..." -ForegroundColor Green
+            Start-Process "http://localhost:7860"
+            node index.js
+        } else {
+            Write-Host "`n[REQUIRED] Please install Node.js to run locally." -ForegroundColor Red
+            Write-Host "[INFO] Opening https://nodejs.org in your browser..." -ForegroundColor Cyan
+            Start-Process "https://nodejs.org/en/download"
+            Read-Host "`nPress Enter after installing Node.js to exit..."
+        }
     } else {
         Write-Host "`n[COMPLETE] Setup finished! You can start the server anytime with 'node index.js'." -ForegroundColor Green
         Read-Host "Press Enter to exit..."
